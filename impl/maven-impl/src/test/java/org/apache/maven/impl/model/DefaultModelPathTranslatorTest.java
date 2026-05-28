@@ -52,7 +52,7 @@ class DefaultModelPathTranslatorTest {
 
         String dir = result.getBuild().getSources().get(0).getDirectory();
         assertTrue(Path.of(dir).isAbsolute(), "directory should be absolute after alignment");
-        assertTrue(dir.endsWith("src/main/java"), "directory should end with original path");
+        assertTrue(Path.of(dir).endsWith(Path.of("src/main/java")), "directory should end with original path");
     }
 
     @Test
