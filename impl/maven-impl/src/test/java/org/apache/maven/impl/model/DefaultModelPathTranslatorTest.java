@@ -43,9 +43,7 @@ class DefaultModelPathTranslatorTest {
 
     @Test
     void sourceDirectoryIsAlignedToBasedir() {
-        Source source = Source.newBuilder()
-                .directory("src/main/java")
-                .build();
+        Source source = Source.newBuilder().directory("src/main/java").build();
         Model model = Model.newBuilder()
                 .build(Build.newBuilder().sources(java.util.List.of(source)).build())
                 .build();
@@ -96,17 +94,14 @@ class DefaultModelPathTranslatorTest {
                 .targetPath("custom-output")
                 .build();
         Model model = Model.newBuilder()
-                .build(Build.newBuilder()
-                        .resources(java.util.List.of(resource))
-                        .build())
+                .build(Build.newBuilder().resources(java.util.List.of(resource)).build())
                 .build();
 
         Model result = translator.alignToBaseDirectory(model, basedir, null);
 
         Resource aligned = result.getBuild().getResources().get(0);
         assertTrue(
-                Path.of(aligned.getDirectory()).isAbsolute(),
-                "resource directory should be absolute after alignment");
+                Path.of(aligned.getDirectory()).isAbsolute(), "resource directory should be absolute after alignment");
         assertEquals("custom-output", aligned.getTargetPath(), "resource targetPath should remain relative");
     }
 }

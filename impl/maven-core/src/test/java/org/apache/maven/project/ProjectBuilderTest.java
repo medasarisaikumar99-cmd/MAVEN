@@ -1032,6 +1032,7 @@ class ProjectBuilderTest extends AbstractCoreMavenComponentTestCase {
 
         List<org.apache.maven.model.Resource> testResourceList = project.getTestResources();
         assertEquals(1, testResourceList.size());
-        assertEquals("META-INF" + File.separator + "test", testResourceList.get(0).getTargetPath());
+        assertEquals(
+                "META-INF" + File.separator + "test", testResourceList.get(0).getTargetPath());
     }
 }
