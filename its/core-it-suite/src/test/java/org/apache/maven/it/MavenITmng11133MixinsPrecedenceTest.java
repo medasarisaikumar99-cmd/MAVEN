@@ -30,10 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class MavenITmng11133MixinsPrecedenceTest extends AbstractMavenIntegrationTestCase {
 
-    public MavenITmng11133MixinsPrecedenceTest() {
-        super("4.1.0"); // affected since 4.1.0+
-    }
-
     @Test
     public void testMixinOverridesParentProperty() throws Exception {
         File testDir = extractResources("/mng-11133-mixins/project");
