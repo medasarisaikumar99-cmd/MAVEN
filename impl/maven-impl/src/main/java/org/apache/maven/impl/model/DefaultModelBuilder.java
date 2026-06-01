@@ -1428,9 +1428,9 @@ public class DefaultModelBuilder implements ModelBuilder {
                 // Ensure mixin properties override any previously inherited properties
                 // This is necessary because normal inheritance gives child precedence, but for mixins
                 // we want the mixin to take precedence over inherited parent properties
-                Model.Builder builder = Model.newBuilder(model, false);
-                parent.getProperties().forEach((key, value) -> builder.addProperty((String) key, (String) value));
-                model = builder.build();
+                Map<String, String> mergedProperties = new java.util.HashMap<>(model.getProperties());
+                mergedProperties.putAll(parent.getProperties());
+                model = model.withProperties(mergedProperties);
             }
 
             // model normalization
@@ -1911,9 +1911,9 @@ public class DefaultModelBuilder implements ModelBuilder {
                 // Merge mixin into parent
                 parent = defaultInheritanceAssembler.assembleModelInheritance(parent, parentModel, request, this);
                 // Ensure mixin properties override any previously inherited properties
-                Model.Builder builder = Model.newBuilder(parent, false);
-                parentModel.getProperties().forEach((key, value) -> builder.addProperty((String) key, (String) value));
-                parent = builder.build();
+                Map<String, String> mergedProperties = new java.util.HashMap<>(parent.getProperties());
+                mergedProperties.putAll(parentModel.getProperties());
+                parent = parent.withProperties(mergedProperties);
             }
 
             // Profile injection SHOULD be performed on parent models to ensure
