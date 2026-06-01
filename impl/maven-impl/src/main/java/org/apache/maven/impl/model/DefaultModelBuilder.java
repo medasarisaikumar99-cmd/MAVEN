@@ -1423,12 +1423,14 @@ public class DefaultModelBuilder implements ModelBuilder {
             // Mixins
             for (Mixin mixin : model.getMixins()) {
                 Model parent = resolveParent(model, mixin, profileActivationContext, parentChain);
-                // For mixins, ensure source (mixin) is dominant so its properties override previously inherited ones
-                if (inheritanceAssembler instanceof DefaultInheritanceAssembler dia) {
-                    model = dia.assembleModelInheritance(model, parent, request, this, true);
-                } else {
-                    model = inheritanceAssembler.assembleModelInheritance(model, parent, request, this);
-                }
+                // Merge mixin into model
+                model = inheritanceAssembler.assembleModelInheritance(model, parent, request, this);
+                // Ensure mixin properties override any previously inherited properties
+                // This is necessary because normal inheritance gives child precedence, but for mixins
+                // we want the mixin to take precedence over inherited parent properties
+                Model.Builder builder = Model.newBuilder(model, false);
+                parent.getProperties().forEach((key, value) -> builder.addProperty((String) key, (String) value));
+                model = builder.build();
             }
 
             // model normalization
@@ -1906,8 +1908,12 @@ public class DefaultModelBuilder implements ModelBuilder {
             Model parent = defaultInheritanceAssembler.assembleModelInheritance(raw, parentData, request, this);
             for (Mixin mixin : parent.getMixins()) {
                 Model parentModel = resolveParent(parent, mixin, childProfileActivationContext, parentChain);
-                // For mixins applied to parentData when building parent, make mixin dominant
-                parent = defaultInheritanceAssembler.assembleModelInheritance(parent, parentModel, request, this, true);
+                // Merge mixin into parent
+                parent = defaultInheritanceAssembler.assembleModelInheritance(parent, parentModel, request, this);
+                // Ensure mixin properties override any previously inherited properties
+                Model.Builder builder = Model.newBuilder(parent, false);
+                parentModel.getProperties().forEach((key, value) -> builder.addProperty((String) key, (String) value));
+                parent = builder.build();
             }
 
             // Profile injection SHOULD be performed on parent models to ensure
